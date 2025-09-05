@@ -1,16 +1,16 @@
 # Define menu options
 $menuOptions = @(
-    "Document the system",
+    "Document the system"
     # Define functions for each option
 function Document-System {
     Write-Host "`n--- Starting: Document the system ---`n"
 }
-    "Enable updates",
+    "Enable updates"
     function Enable-Updates {
     Write-Host "`n--- Starting: Enable updates ---`n"
 }
 
-    "User Auditing",
+    "User Auditing"
     function User-Auditing {
     Write-Host "`n--- Starting: User Auditing ---`n"
 }
