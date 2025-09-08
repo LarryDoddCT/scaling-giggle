@@ -1,3 +1,18 @@
+# Check for Administrator privileges and relaunch if not elevated
+if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
+    Write-Host "Restarting script as Administrator..."
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = "powershell.exe"
+    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+    $psi.Verb = "runas"
+    try {
+        [System.Diagnostics.Process]::Start($psi) | Out-Null
+    } catch {
+        Write-Host "Failed to restart as Administrator. Exiting."
+    }
+    exit
+}
+# ...existing code...
 # Define menu options
 $menuOptions = @(
     "Document the system"
@@ -12,6 +27,26 @@ function Document-System {
 
     "User Auditing"
     function User-Auditing {
+        # Loop through every local user account and prompt for authorization
+$localUsers = Get-LocalUser | Where-Object { $_.Name -ne "Administrator" -and $_.Name -ne "DefaultAccount" -and $_.Name -ne "Guest" }
+
+foreach ($user in $localUsers) {
+    $prompt = "Is '$($user.Name)' an Authorized User? (Y/n): "
+    $answer = Read-Host -Prompt $prompt
+
+    if ($answer -eq "" -or $answer -match "^[Yy]$") {
+        Write-Host "'$($user.Name)' kept."
+    } elseif ($answer -match "^[Nn]$") {
+        try {
+            Remove-LocalUser -Name $user.Name -ErrorAction Stop
+            Write-Host "'$($user.Name)' has been deleted."
+        } catch {
+            Write-Host "Failed to delete '$($user.Name)': $_"
+        }
+    } else {
+        Write-Host "Invalid input. '$($user.Name)' kept."
+    }
+}
     Write-Host "`n--- Starting: User Auditing ---`n"
 }
 # Menu loop
