@@ -76,6 +76,46 @@ foreach ($member in $members) {
     function Account-Policies {
     Write-Host "`n--- Starting: Account Policies ---`n"
 }
+    "Local Policies"
+    function Local-Policies {
+    Write-Host "`n--- Starting: Local Policies ---`n"
+}
+    "Defensive Countermeasures"
+    function Defensive-Countermeasures {
+    Write-Host "`n--- Starting: Defensive Countermeasures ---`n"
+}
+    "Uncategorized OS Settings"
+    function UncategorizedOS-Settings {
+    Write-Host "`n--- Starting: Uncategorized OS Settings ---`n"
+}
+    "Service Auditing"
+    function Service-Auditing {
+    Write-Host "`n--- Starting: Service Auditing ---`n"
+}
+    "OS Updates"
+    function OS-Updates {
+    Write-Host "`n--- Starting: OS Updates ---`n"
+}
+    "Application Updates"
+    function Application-Updates {
+    Write-Host "`n--- Starting: Application Updates ---`n"
+}
+    "Prohibited Files"
+    function Prohibited-Files {
+    Write-Host "`n--- Starting: Prohibited Files ---`n"
+}
+    "Unwanted Software"
+    function Unwanted-Software {
+    Write-Host "`n--- Starting: Unwanted Software ---`n"
+}
+    "Malware"
+    function Malware {
+    Write-Host "`n--- Starting: Malware ---`n"
+}
+    "Application Security Settings"
+    function Application-Security-Settings {
+    Write-Host "`n--- Starting: Application Security Settings ---`n"
+}
 # Menu loop
 :menu do {
     Write-Host "`nSelect an option:`n"
@@ -90,7 +130,17 @@ foreach ($member in $members) {
         "2" { Enable-Updates }
         "3" { User-Auditing }
         "4" { Account-Policies }
-        "5" { Write-Host "`nExiting..."; break menu }
+        "5" { Local-Policies }
+        "6" { Defensive-Countermeasures }
+        "7" { UncategorizedOS-Settings }
+        "8" { Service-Auditing }
+        "9" { OS-Updates }
+        "10" { Application-Updates }
+        "11" { Prohibited-Files }
+        "12" { Unwanted-Software }
+        "13" { Malware }
+        "14" { Application-Security-Settings }
+        "15" { Write-Host "`nExiting..."; break menu }
         default { Write-Host "`nInvalid selection. Please try again." }
     }
 } while ($true)
