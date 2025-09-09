@@ -48,6 +48,29 @@ foreach ($user in $localUsers) {
     }
 }
     Write-Host "`n--- Starting: User Auditing ---`n"
+} 
+# Loop through every member of the local Administrators group and prompt for authorization
+$adminGroup = [ADSI]"WinNT://$env:COMPUTERNAME/Administrators,group"
+$members = @($adminGroup.psbase.Invoke("Members")) | ForEach-Object {
+    $_.GetType().InvokeMember("Name", 'GetProperty', $null, $_, $null)
+}
+
+foreach ($member in $members) {
+    $prompt = "Is '$member' an Authorized Administrator? (Y/n): "
+    $answer = Read-Host -Prompt $prompt
+
+    if ($answer -eq "" -or $answer -match "^[Yy]$") {
+        Write-Host "'$member' kept in Administrators group."
+    } elseif ($answer -match "^[Nn]$") {
+        try {
+            net localgroup Administrators "$member" /delete
+            Write-Host "'$member' has been removed from Administrators group."
+        } catch {
+            Write-Host "Failed to remove '$member': $_"
+        }
+    } else {
+        Write-Host "Invalid input. '$member' kept in Administrators group."
+    }
 }
 # Menu loop
 :menu do {
