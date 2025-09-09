@@ -72,6 +72,10 @@ foreach ($member in $members) {
         Write-Host "Invalid input. '$member' kept in Administrators group."
     }
 }
+    "Account Policies"
+    function Account-Policies {
+    Write-Host "`n--- Starting: Account Policies ---`n"
+}
 # Menu loop
 :menu do {
     Write-Host "`nSelect an option:`n"
@@ -85,7 +89,8 @@ foreach ($member in $members) {
         "1" { Document-System }
         "2" { Enable-Updates }
         "3" { User-Auditing }
-        "4" { Write-Host "`nExiting..."; break menu }  # leave the do{} loop
+        "4" { Account-Policies }
+        "5" { Write-Host "`nExiting..."; break menu }
         default { Write-Host "`nInvalid selection. Please try again." }
     }
 } while ($true)
