@@ -31,6 +31,7 @@ Write-Host "11. Prohibited-Files"
 Write-Host "12. Unwanted-Software"
 Write-Host "13. Malware"
 Write-Host "14. Application-Security-Settings"
+Write-Host "15. Exit"
 Write-Host "==============================="
 $menuOptions = @(
     "Document the system"
