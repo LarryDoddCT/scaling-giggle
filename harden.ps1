@@ -3,6 +3,16 @@ File: harden.ps1
 Author: Larry Dodd
 Purpose: Hardening menu for Windows labs
 #>
+
+# =========================
+# Variables Section - START
+# =========================
+$MaxPasswordAge = 60
+# =======================
+# Variables Section - END
+# =======================
+
+# ...existing code...
 # Check for Administrator privileges and relaunch if not elevated
 if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
     Write-Host "Restarting script as Administrator..."
@@ -100,6 +110,8 @@ foreach ($member in $members) {
     # Account Policies Function: Set account lockout and password policies
     function Account-Policies {
     Write-Host "`n--- Starting: Account Policies ---`n"
+    Write-Host "Setting maximum password age to $MaxPasswordAge days..."
+    net accounts /maxpwage:$MaxPasswordAge
 }
     "Local Policies"
     function Local-Policies {
