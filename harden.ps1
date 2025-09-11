@@ -14,6 +14,7 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
 }
 # ...existing code...
 # Define menu options
+Write-Host "Please select an option from the menu below to proceed:"
 Write-Host "==============================="
 Write-Host "`nAvailable Functions:"
 Write-Host "1.  Document-System"
@@ -31,7 +32,6 @@ Write-Host "12. Unwanted-Software"
 Write-Host "13. Malware"
 Write-Host "14. Application-Security-Settings"
 Write-Host "==============================="
-Write-Host "Please select an option from the menu below to proceed:"
 $menuOptions = @(
     "Document the system"
     # Define functions for each option
