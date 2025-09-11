@@ -14,10 +14,30 @@ $PasswordHistory   = 20   # number of previous passwords remembered
 $LockoutThreshold  = 5    # bad logon attempts before lockout
 $LockoutDuration   = 10   # minutes an account remains locked
 $LockoutWindow     = 10   # minutes in which bad logons are counted
+$TempPassword      = '1CyberPatriot!'  # temporary password for new or reset accounts
+$PasswordNeverExpires = $false  # Set to $false so passwords expire normally
+$UserCannotChangePassword = $false  # Set to $false so users can change their own passwords
+$DisabledGuest = $true  # Set to $true to disable the built-in Guest account
+$SecAdminDisabled = $true  # Set to $true to disable the built-in Administrator account
 # =======================
 # Variables Section - END
 # =======================
-
+if ($DisabledGuest) {
+    try {
+        Disable-LocalUser -Name "Guest"
+        Write-Host "Built-in Guest account has been disabled."
+    } catch {
+        Write-Host "Failed to disable Guest account: $_"
+    }
+}
+if ($SecAdminDisabled) {
+    try {
+        Disable-LocalUser -Name "Administrator"
+        Write-Host "Built-in Administrator account has been disabled."
+    } catch {
+        Write-Host "Failed to disable Administrator account: $_"
+    }
+}
 # ...existing code...
 # Check for Administrator privileges and relaunch if not elevated
 if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
@@ -67,28 +87,41 @@ function Document-System {
 
     "User Auditing"
     function User-Auditing {
-        # Loop through every local user account and prompt for authorization
-$localUsers = Get-LocalUser | Where-Object { $_.Name -ne "Administrator" -and $_.Name -ne "DefaultAccount" -and $_.Name -ne "Guest" }
+    # Loop through every local user account and prompt for authorization
+    $localUsers = Get-LocalUser | Where-Object { $_.Name -ne "Administrator" -and $_.Name -ne "DefaultAccount" -and $_.Name -ne "Guest" }
 
-foreach ($user in $localUsers) {
-    $prompt = "Is '$($user.Name)' an Authorized User? (Y/n): "
-    $answer = Read-Host -Prompt $prompt
+    foreach ($user in $localUsers) {
+        $prompt = "Is '$($user.Name)' an Authorized User? (Y/n): "
+        $answer = Read-Host -Prompt $prompt
 
-    if ($answer -eq "" -or $answer -match "^[Yy]$") {
-        Write-Host "'$($user.Name)' kept."
-    } elseif ($answer -match "^[Nn]$") {
-        try {
-            Remove-LocalUser -Name $user.Name -ErrorAction Stop
-            Write-Host "'$($user.Name)' has been deleted."
-        } catch {
-            Write-Host "Failed to delete '$($user.Name)': $_"
+        if ($answer -eq "" -or $answer -match "^[Yy]$") {
+            Write-Host "'$($user.Name)' kept."
+            # Set password, require change at next logon, expire password normally, allow user to change password
+            try {
+                Set-LocalUser -Name $user.Name `
+                    -Password (ConvertTo-SecureString $TempPassword -AsPlainText -Force) `
+                    -PasswordNeverExpires:$PasswordNeverExpires `
+                    -UserMustChange $true `
+                    -UserCannotChangePassword:$UserCannotChangePassword
+                Write-Host "Password for '$($user.Name)' set to temporary password, will require change at next logon, expires normally, and user can change password."
+            } catch {
+                Write-Host "Failed to set password for '$($user.Name)': $_"
+            }
+        } elseif ($answer -match "^[Nn]$") {
+            try {
+                Remove-LocalUser -Name $user.Name -ErrorAction Stop
+                Write-Host "'$($user.Name)' has been deleted."
+            } catch {
+                Write-Host "Failed to delete '$($user.Name)': $_"
+            }
+        } else {
+            Write-Host "Invalid input. '$($user.Name)' kept."
         }
-    } else {
-        Write-Host "Invalid input. '$($user.Name)' kept."
     }
-}
     Write-Host "`n--- Starting: User Auditing ---`n"
-} 
+}
+    
+    # Administrator Auditing Function: Review and manage local Administrators group members
 # Loop through every member of the local Administrators group and prompt for authorization
 $adminGroup = [ADSI]"WinNT://$env:COMPUTERNAME/Administrators,group"
 $members = @($adminGroup.psbase.Invoke("Members")) | ForEach-Object {
