@@ -1,3 +1,8 @@
+<#
+File: harden.ps1
+Author: Larry Dodd
+Purpose: Hardening menu for Windows labs
+#>
 # Check for Administrator privileges and relaunch if not elevated
 if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
     Write-Host "Restarting script as Administrator..."
@@ -92,6 +97,7 @@ foreach ($member in $members) {
     }
 }
     "Account Policies"
+    # Account Policies Function: Set account lockout and password policies
     function Account-Policies {
     Write-Host "`n--- Starting: Account Policies ---`n"
 }
@@ -163,7 +169,7 @@ foreach ($member in $members) {
         default { Write-Host "`nInvalid selection. Please try again." }
     }
 } while ($true)
-    "Exit"
+    "Exit" # This exit option is handled in the menu loop
 )
 # Display the computer's hostname
 Write-Host "Computer Name: $env:COMPUTERNAME"
